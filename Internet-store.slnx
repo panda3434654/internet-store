@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Internet-store.vcxproj" />
+  <Project Path="Internet-store.vcxproj" Id="92cc178d-7440-4c59-bf73-50b674fb7eb0" />
 </Solution>
