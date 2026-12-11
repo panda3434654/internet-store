@@ -7,3 +7,15 @@
 #include <Windows.h>
 #include <vector>
 #include <string>
+
+struct Good {
+	float itemPrice;
+	int itemCount;
+	std::string itemName;
+	std::string itemPol;
+	std::string itemSize;
+	std::string itemCategory;
+};
+
+void mainMenu();
+
