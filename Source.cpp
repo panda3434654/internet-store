@@ -89,6 +89,44 @@ void SubMenuCategories() {
     }
 }
 
+void Goodsfromfile(std::vector<Good>& Goods, const std::string& filename) {
+    std::ifstream fin;
+    fin.open(filename);
+    std::string item;
+    Good oneItem;
+   
+    while (std::getline(fin, item)) {
+        size_t n = item.find("|");
+        if (n != std::string::npos) {
+            oneItem.itemName = item.substr(0, n);
+            item.erase(0, n + 1);
+
+            n = item.find("|");
+            oneItem.itemPrice = std::stod(item.substr(0, n));
+            item.erase(0, n + 1);
+
+            n = item.find("|");
+            oneItem.itemPol = item.substr(0, n);
+            item.erase(0, n + 1);
+
+            n = item.find("|");
+            oneItem.itemSize = item.substr(0, n);
+            item.erase(0, n + 1);
+
+            n = item.find("|");
+            oneItem.itemCount = std::stoi(item.substr(0, n));
+            item.erase(0, n + 1);
+
+            n = item.find("|");
+            oneItem.itemCategory = item.substr(0, n);
+
+            Goods.push_back(oneItem);
+        }
+    }
+    fin.close();
+    std::cout << "Записан в вектор" << std::endl;
+}
+
 int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
@@ -101,6 +139,7 @@ int main() {
     };
 
     std::vector<Good> Goods; // вектор с товарами, его заполнить из файла maindata.txt
+    Goodsfromfile(Goods, "Database/maindata.txt");
     bool run = true;
 
     while (run) {
@@ -116,12 +155,14 @@ int main() {
             SubMenuCategories();
 
             break;
-        case 2:
+        case 2: {
             std::cout << "Выбрана функция: ПОЛЬЗОВАТЕЛЬ" << std::endl;
 
             std::cout << "\nНажмите любую клавишу для возврата";
             _getch();
             break;
+        }
+
         case 3:
             std::cout << "Выбрана функция: КОРЗИН" << std::endl;
             std::cout << "\nНажмите любую клавишу для возврата";
