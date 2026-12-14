@@ -27,7 +27,7 @@ std::vector<std::string> askSizes(); // запрос размеров (можн�
 
 std::vector<int> printFilteredGoods(const std::vector<Good>& Goods, const std::string& category, const std::string& gender, const std::vector<std::string>& sizes); // вывод подходящих товаров в наличии
 
-void basket(const std::vector<Good>& Cart); // главное меню/корзина  корзина товаров для покупки
+void basket(std::vector<Good>& Cart); // главное меню/корзина  корзина товаров для покупки
 
 void userName(); // главное меню/пользователь  имя пользователя или его другие данные
 

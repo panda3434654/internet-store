@@ -267,25 +267,43 @@ void Goodsfromfile(std::vector<Good>& Goods, const std::string& filename) {
     std::cout << "Записан в вектор" << std::endl;
 }
 
-void basket(const std::vector<Good>& Cart) {
+void basket(std::vector<Good>& Cart) {
     std::system("cls");
 
     if (Cart.empty()) {
-        std::cout << "Ваша корзина пуста" << std::endl;
+        std::cout << "Корзина\nВаша корзина пуста" << std::endl;
+        std::cout << "\nНажмите любую клавишу для возврата";
+        _getch();
+        return;
     }
-    else {
-        std::cout << "Корзина: " << std::endl;
-        double total = 0;
-        for (int i = 0; i < Cart.size(); i++) {
-            std::cout << i + 1 << ". " << Cart[i].itemName
-                << " | Размер: " << Cart[i].itemSize
-                << " | Цена: " << Cart[i].itemPrice << " руб." << std::endl;
-            total += Cart[i].itemPrice;
-        }
-        std::cout << "\nИтого к оплате: " << total << " руб." << std::endl;
+    
+    std::string cartInfo = "Корзина\n\n";
+    double total = 0;
+
+    for (int i = 0; i < Cart.size(); i++) {
+        cartInfo += std::to_string(i + 1) + ". " + Cart[i].itemName
+            + " | Размер: " + Cart[i].itemSize
+            + " | Цена: " + std::to_string((int)Cart[i].itemPrice) + " руб.\n";
+        total += Cart[i].itemPrice;
     }
-    std::cout << "\nНажмите любую клавишу для возврата";
-    _getch();
+    cartInfo += "\nИтого к оплате: " + std::to_string((int)total) + " руб.\n";
+
+    std::vector<std::string> cartActions = {
+        "Подтвердить покупку",
+        "Вернуться в меню"
+    };
+
+    int choice = showMenu(cartActions, cartInfo);
+
+    if (choice == 0) {
+        std::system("cls");
+        std::string name;
+        std::cout << "Введите ваше имя для оформления заказа: "; std::getline(std::cin, name);
+        std::cout << "Покупка успешно оформлена! Спасибо за заказ, " << name << std::endl;
+        Cart.clear(); // очищаем корзину после оплаты
+        std::cout << "\nНажмите любую клавишу для возврата";
+        _getch();
+    }
 }
 
 int main() {
