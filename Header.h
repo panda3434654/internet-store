@@ -19,15 +19,15 @@ struct Good {
 
 int showMenu(const std::vector<std::string>& items, const std::string& title = ""); // главное меню передаются вектор пунктов меню и заголовок
 
-void SubMenuCategories(const std::vector<Good>& Goods); // главное меню/категория  категория товаров первый пункт меню
+void SubMenuCategories(std::vector<Good>& Goods, std::vector<Good>& Cart); // главное меню/категория  категория товаров первый пункт меню
 
 std::string askGender(); // запрос пола у пользователя
 
 std::vector<std::string> askSizes(); // запрос размеров (можно выбрать несколько через пробел)
 
-void printFilteredGoods(const std::vector<Good>& Goods, const std::string& category, const std::string& gender, const std::vector<std::string>& sizes); // вывод подходящих товаров в наличии
+std::vector<int> printFilteredGoods(const std::vector<Good>& Goods, const std::string& category, const std::string& gender, const std::vector<std::string>& sizes); // вывод подходящих товаров в наличии
 
-void basket(); // главное меню/корзина  корзина товаров для покупки
+void basket(const std::vector<Good>& Cart); // главное меню/корзина  корзина товаров для покупки
 
 void userName(); // главное меню/пользователь  имя пользователя или его другие данные
 

@@ -109,8 +109,9 @@ std::vector<std::string> askSizes() {
 
 
 // функция вывода товаров, подходящих по фильтру (выводим только если есть в наличии)
-void printFilteredGoods(const std::vector<Good>& Goods, const std::string& category, const std::string& gender, const std::vector<std::string>& sizes) {
+std::vector<int> printFilteredGoods(const std::vector<Good>& Goods, const std::string& category, const std::string& gender, const std::vector<std::string>& sizes) {
     std::system("cls");
+    std::vector<int> filteredIndices;
 
     int number = 0;
     for (int i = 0; i < Goods.size(); i++) {
@@ -119,12 +120,10 @@ void printFilteredGoods(const std::vector<Good>& Goods, const std::string& categ
             continue;
         }
 
-        // проверяем категорию и пол
         if (Goods[i].itemCategory != category || Goods[i].itemPol != gender) {
             continue;
         }
 
-        // проверяем обычным циклом, подходит ли размер товара под выбранные размеры
         bool isSizeOk = false;
         for (int j = 0; j < sizes.size(); j++) {
             if (Goods[i].itemSize == sizes[j]) {
@@ -135,15 +134,19 @@ void printFilteredGoods(const std::vector<Good>& Goods, const std::string& categ
 
         if (isSizeOk) {
             number++;
+            filteredIndices.push_back(i); // сохраняем реальный индекс товара
             std::cout << number << ". " << Goods[i].itemName
                 << " | Размер: " << Goods[i].itemSize
-                << " | Цена: " << Goods[i].itemPrice << " руб." << std::endl;
+                << " | Цена: " << Goods[i].itemPrice << " руб."
+                << " | В наличии: " << Goods[i].itemCount << " шт." << std::endl;
         }
     }
+
+    return filteredIndices;
 }
 
 // вложенное подменю (главное меню и категории)
-void SubMenuCategories(const std::vector<Good>& Goods) {
+void SubMenuCategories(std::vector<Good>& Goods, std::vector<Good>& Cart) {
     std::vector<std::string> subItems = {
         "Назад в главное меню",
         "ЛЕТНЯЯ ОДЕЖДА",
@@ -175,10 +178,54 @@ void SubMenuCategories(const std::vector<Good>& Goods) {
         // запрашиваем пол и размеры, затем выводим товары
         std::string gender = askGender();
         std::vector<std::string> sizes = askSizes();
-        printFilteredGoods(Goods, category, gender, sizes);
+        bool buying = true;
+        while (buying) {
+            std::vector<int> filteredIndices = printFilteredGoods(Goods, category, gender, sizes);
 
-        std::cout << "\nНажмите любую клавишу для возврата";
-        _getch();
+            if (filteredIndices.empty()) {
+                std::cout << "Подходящих товаров в наличии не осталось." << std::endl;
+                std::cout << "\nНажмите любую клавишу для возврата";
+                _getch();
+                break;
+            }
+
+            // запросить у пользователя номер товара
+            int itemNum = 0;
+            std::cout << "\nВведите номер товара для добавления в корзину (0 - отмена): ";
+            std::cin >> itemNum;
+            std::cin.ignore(); // очищаем буфер, чтобы std::getline в askSizes не сломался позже
+
+            if (itemNum == 0) {
+                break;
+            }
+            if (itemNum < 1 || itemNum > filteredIndices.size()) {
+                std::cout << "Неверный номер товара! Нажмите любую клавишу...";
+                _getch();
+                continue;
+            }
+
+            // уменьшаем количество на складе и добавляем в корзину
+            int realIndex = filteredIndices[itemNum - 1];
+            Goods[realIndex].itemCount--;
+            Cart.push_back(Goods[realIndex]);
+
+            // вывод сообщения о добавлении
+            std::cout << "\nТОВАР " << Goods[realIndex].itemName << " ДОБАВЛЕН В КОРЗИНУ!" << std::endl;
+            std::cout << "Нажмите любую клавишу...";
+            _getch();
+
+            // продолжить покупку или перейти к оплате
+            std::vector<std::string> nextActions = {
+                "Продолжить покупку",
+                "Перейти к оплате (в корзину)"
+            };
+            int action = showMenu(nextActions, "ЧТО ДЕЛАЕМ ДАЛЬШЕ?");
+
+            if (action == 1) {
+                basket(Cart);
+                buying = false;
+            }
+        }
     }
 }
 
@@ -220,6 +267,27 @@ void Goodsfromfile(std::vector<Good>& Goods, const std::string& filename) {
     std::cout << "Записан в вектор" << std::endl;
 }
 
+void basket(const std::vector<Good>& Cart) {
+    std::system("cls");
+
+    if (Cart.empty()) {
+        std::cout << "Ваша корзина пуста" << std::endl;
+    }
+    else {
+        std::cout << "Корзина: " << std::endl;
+        double total = 0;
+        for (int i = 0; i < Cart.size(); i++) {
+            std::cout << i + 1 << ". " << Cart[i].itemName
+                << " | Размер: " << Cart[i].itemSize
+                << " | Цена: " << Cart[i].itemPrice << " руб." << std::endl;
+            total += Cart[i].itemPrice;
+        }
+        std::cout << "\nИтого к оплате: " << total << " руб." << std::endl;
+    }
+    std::cout << "\nНажмите любую клавишу для возврата";
+    _getch();
+}
+
 int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
@@ -232,6 +300,7 @@ int main() {
     };
 
     std::vector<Good> Goods; // вектор с товарами, его заполнить из файла maindata.txt
+    std::vector<Good> Cart; // корзина
     Goodsfromfile(Goods, "Database/maindata.txt");
     bool run = true;
 
@@ -245,21 +314,16 @@ int main() {
             std::cout << "Completed" << std::endl;
             break;
         case 1:
-            SubMenuCategories(Goods);
+            SubMenuCategories(Goods, Cart);
             break;
-        case 2: {
+        case 2:
             std::cout << "Выбрана функция: ПОЛЬЗОВАТЕЛЬ" << std::endl;
             std::cout << "\nНажмите любую клавишу для возврата";
             _getch();
             break;
-        }
         case 3:
-            std::cout << "Выбрана функция: КОРЗИН" << std::endl;
-            std::cout << "\nНажмите любую клавишу для возврата";
-            _getch();
+            basket(Cart);
             break;
         }
     }
-
-    return 0;
 }
