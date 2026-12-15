@@ -305,16 +305,15 @@ void basket(std::vector<Good>& Cart) {
         _getch();
     }
 }
-
-void showUserPurchases(const std::string& filename) {
+void userName() {
 
     std::string targetUser;
     std::cout << "Введите имя пользователя: ";
     std::getline(std::cin, targetUser);
 
-    std::ifstream file(filename);
+    std::ifstream file("Database/busket.txt");
     if (!file.is_open()) {
-        std::cout << "Ошибка: не удалось открыть файл " << filename << "\n";
+        std::cout << "Ошибка: не удалось открыть файл Database/busket.txt\n";
         return;
     }
 
@@ -323,26 +322,22 @@ void showUserPurchases(const std::string& filename) {
 
     // Читаем файл построчно: пользователь/товар/размер/стоимость
     while (std::getline(file, line)) {
-        if (line.empty()) continue;
-
         size_t pos1 = line.find('/');
         size_t pos2 = line.find('/', pos1 + 1);
         size_t pos3 = line.find('/', pos2 + 1);
 
-        if (pos1 != std::string::npos && pos2 != std::string::npos && pos3 != std::string::npos) {
-            std::string user = line.substr(0, pos1);
+        std::string user = line.substr(0, pos1);
 
-            if (user == targetUser) {
-                Good temp{};
-                temp.itemName = line.substr(pos1 + 1, pos2 - pos1 - 1);
-                temp.itemSize = line.substr(pos2 + 1, pos3 - pos2 - 1);
+        if (user == targetUser) {
+            Good temp{};
+            temp.itemName = line.substr(pos1 + 1, pos2 - pos1 - 1);
+            temp.itemSize = line.substr(pos2 + 1, pos3 - pos2 - 1);
 
-                std::string priceStr = line.substr(pos3 + 1);
-                temp.itemPrice = static_cast<float>(std::stoi(priceStr));
-                temp.itemCount = 1;
+            std::string priceStr = line.substr(pos3 + 1);
+            temp.itemPrice = static_cast<float>(std::stoi(priceStr));
+            temp.itemCount = 1;
 
-                userPurchases.push_back(temp);
-            }
+            userPurchases.push_back(temp);
         }
     }
     file.close();
@@ -354,7 +349,7 @@ void showUserPurchases(const std::string& filename) {
     else {
         int totalSum = 0;
         std::cout << "\nСписок покупок (" << targetUser << "):\n";
-
+ 
         for (size_t i = 0; i < userPurchases.size(); ++i) {
             std::cout << "Товар: " << userPurchases[i].itemName
                 << " | Размер: " << userPurchases[i].itemSize

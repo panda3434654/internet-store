@@ -33,4 +33,3 @@ void userName(); // главное меню/пользователь  имя п�
 
 void Goodsfromfile(std::vector<Good>& Goods, const std::string& filename); // функция взятия из файла данных о товарах и запись в вектор
 
-void showUserPurchases(const std::string& filename);  // функция запрашивает имя пользователя и выводит его покупки
