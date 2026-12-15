@@ -306,6 +306,67 @@ void basket(std::vector<Good>& Cart) {
     }
 }
 
+void showUserPurchases(const std::string& filename) {
+
+    std::string targetUser;
+    std::cout << "Введите имя пользователя: ";
+    std::getline(std::cin, targetUser);
+
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        std::cout << "Ошибка: не удалось открыть файл " << filename << "\n";
+        return;
+    }
+
+    std::vector<Good> userPurchases;
+    std::string line;
+
+    // Читаем файл построчно: пользователь/товар/размер/стоимость
+    while (std::getline(file, line)) {
+        if (line.empty()) continue;
+
+        size_t pos1 = line.find('/');
+        size_t pos2 = line.find('/', pos1 + 1);
+        size_t pos3 = line.find('/', pos2 + 1);
+
+        if (pos1 != std::string::npos && pos2 != std::string::npos && pos3 != std::string::npos) {
+            std::string user = line.substr(0, pos1);
+
+            if (user == targetUser) {
+                Good temp{};
+                temp.itemName = line.substr(pos1 + 1, pos2 - pos1 - 1);
+                temp.itemSize = line.substr(pos2 + 1, pos3 - pos2 - 1);
+
+                std::string priceStr = line.substr(pos3 + 1);
+                temp.itemPrice = static_cast<float>(std::stoi(priceStr));
+                temp.itemCount = 1;
+
+                userPurchases.push_back(temp);
+            }
+        }
+    }
+    file.close();
+
+    // Вывод результатов
+    if (userPurchases.empty()) {
+        std::cout << "\nПокупки для пользователя \"" << targetUser << "\" не найдены.\n";
+    }
+    else {
+        int totalSum = 0;
+        std::cout << "\nСписок покупок (" << targetUser << "):\n";
+
+        for (size_t i = 0; i < userPurchases.size(); ++i) {
+            std::cout << "Товар: " << userPurchases[i].itemName
+                << " | Размер: " << userPurchases[i].itemSize
+                << " | Стоимость: " << static_cast<int>(userPurchases[i].itemPrice) << " руб.\n";
+            totalSum += static_cast<int>(userPurchases[i].itemPrice);
+        }
+
+        std::cout << "Общая сумма: " << totalSum << " руб.\n";
+    }
+}
+
+
 int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
