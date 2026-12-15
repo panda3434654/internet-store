@@ -310,6 +310,41 @@ void basket(std::vector<Good>& Cart) {
     }
 }
 
+void saveBasket(const std::string& username, const std::vector& Cart) 
+{
+    std::ofstream file("basket.txt", std::ios::app); // дописываем в конец
+
+    if (!file.is_open()) 
+    {
+        std::cerr << "Ошибка: не удалось открыть файл basket.txt" << std::endl;
+        return;
+    }
+
+    // Собираем список покупок и цен через ';'
+    std::string itemsStr;
+    std::string pricesStr;
+    double total = 0;
+
+    for (size_t i = 0; i < Cart.size(); ++i) 
+    {
+        itemsStr += Cart[i].itemName;
+        pricesStr += std::to_string(static_cast(Cart[i].itemPrice));
+
+        if (i + 1 < Cart.size()) 
+        {
+            itemsStr += ";";
+            pricesStr += ";";
+        }
+        total += Cart[i].itemPrice;
+    }
+
+    // Формат: имя|покупки|стоимость каждой покупки|итого
+    file << username << "|" << itemsStr << "|" << pricesStr
+        << "|" << static_cast(total) << "\n";
+
+    file.close();
+}
+
 int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
