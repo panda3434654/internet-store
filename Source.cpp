@@ -345,6 +345,88 @@ void saveBasket(const std::string& username, const std::vector<Good>& Cart)
 
     file.close();
 }
+void userName(){
+    std::string targetName;
+    std::cout << "Введите имя пользователя для поиска: ";
+    std::getline(std::cin >> std::ws, targetName);
+
+    std::ifstream file("Database/basket.txt");
+    if (!file.is_open())
+    {
+        std::cerr << "Ошибка: не удалось открыть файл basket.txt" << std::endl;
+        return;
+    }
+
+    std::string line;
+    bool found = false;
+    int orderCount = 0;
+
+    while (std::getline(file, line))
+    {
+        size_t p1 = line.find('|');
+        size_t p2 = line.find('|', p1 + 1);
+        size_t p3 = line.find('|', p2 + 1);
+
+        if (p1 != std::string::npos && p2 != std::string::npos && p3 != std::string::npos)
+        {
+            std::string name = line.substr(0, p1);
+
+            if (name == targetName)
+            {
+                found = true;
+                orderCount++;
+
+                std::string itemsStr = line.substr(p1 + 1, p2 - p1 - 1);
+                std::string pricesStr = line.substr(p2 + 1, p3 - p2 - 1);
+                std::string total = line.substr(p3 + 1);
+
+                std::cout << "\n Заказ номер" << orderCount << name << "\n";
+
+                // Разбираем товары и цены по разделителю ';'
+                size_t itemStart = 0;
+                size_t priceStart = 0;
+
+                while (true)
+                {
+                    size_t itemEnd = itemsStr.find(';', itemStart);
+                    size_t priceEnd = pricesStr.find(';', priceStart);
+
+                    std::string item = itemsStr.substr(itemStart, itemEnd - itemStart);
+                    std::string price = pricesStr.substr(priceStart, priceEnd - priceStart);
+
+                    // Убираем дробную часть ".000000", если она есть
+                    size_t dotPos = price.find('.');
+                    if (dotPos != std::string::npos)
+                    {
+                        price = price.substr(0, dotPos);
+                    }
+
+                    std::cout << " - " << item << ": " << price << " руб.\n";
+
+                    if (itemEnd == std::string::npos || priceEnd == std::string::npos)
+                        break;
+
+                    itemStart = itemEnd + 1;
+                    priceStart = priceEnd + 1;
+                }
+
+                std::cout << "Итого по заказу: " << total << " руб.\n";
+            }
+        }
+    }
+
+    if (!found)
+    {
+        std::cout << "Заказы для пользователя \"" << targetName << "\" не найдены.\n";
+        std::cout << "\nНажмите любую клавишу для возврата в меню...";
+        _getch();
+    }
+
+    file.close();
+
+    std::cout << "\nНажмите любую клавишу для возврата в меню...";
+    _getch();
+}
 
 int main() {
     SetConsoleCP(65001);
@@ -375,9 +457,7 @@ int main() {
             SubMenuCategories(Goods, Cart);
             break;
         case 2:
-            std::cout << "Выбрана функция: ПОЛЬЗОВАТЕЛЬ" << std::endl;
-            std::cout << "\nНажмите любую клавишу для возврата";
-            _getch();
+            userName();
             break;
         case 3:
             basket(Cart);
