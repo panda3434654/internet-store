@@ -29,6 +29,8 @@ std::vector<int> printFilteredGoods(const std::vector<Good>& Goods, const std::s
 
 void basket(std::vector<Good>& Cart); // главное меню/корзина  корзина товаров для покупки
 
+void saveBasket(const std::string& username, const std::vector<Good>& Cart);
+
 void userName(); // главное меню/пользователь  имя пользователя или его другие данные
 
 void Goodsfromfile(std::vector<Good>& Goods, const std::string& filename); // функция взятия из файла данных о товарах и запись в вектор

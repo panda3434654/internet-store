@@ -303,6 +303,7 @@ void basket(std::vector<Good>& Cart) {
         std::system("cls");
         std::string name;
         std::cout << "Введите ваше имя для оформления заказа: "; std::getline(std::cin, name);
+        saveBasket(name, Cart);
         std::cout << "Покупка успешно оформлена! Спасибо за заказ, " << name << std::endl;
         Cart.clear(); // очищаем корзину после оплаты
         std::cout << "\nНажмите любую клавишу для возврата";
@@ -310,9 +311,9 @@ void basket(std::vector<Good>& Cart) {
     }
 }
 
-void saveBasket(const std::string& username, const std::vector& Cart) 
+void saveBasket(const std::string& username, const std::vector<Good>& Cart) 
 {
-    std::ofstream file("basket.txt", std::ios::app); // дописываем в конец
+    std::ofstream file("Database/basket.txt", std::ios::app); // дописываем в конец
 
     if (!file.is_open()) 
     {
@@ -328,7 +329,7 @@ void saveBasket(const std::string& username, const std::vector& Cart)
     for (size_t i = 0; i < Cart.size(); ++i) 
     {
         itemsStr += Cart[i].itemName;
-        pricesStr += std::to_string(static_cast(Cart[i].itemPrice));
+        pricesStr += std::to_string(Cart[i].itemPrice);
 
         if (i + 1 < Cart.size()) 
         {
@@ -340,7 +341,7 @@ void saveBasket(const std::string& username, const std::vector& Cart)
 
     // Формат: имя|покупки|стоимость каждой покупки|итого
     file << username << "|" << itemsStr << "|" << pricesStr
-        << "|" << static_cast(total) << "\n";
+        << "|" << total << "\n";
 
     file.close();
 }
