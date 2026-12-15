@@ -17,7 +17,7 @@ struct Good {
 	std::string itemCategory;
 }; // структура базового товара
 
-int showMenu(const std::vector<std::string>& items, const std::string& title = ""); // главное меню передаются вектор пунктов меню и заголовок
+int showMenu(const std::vector<std::string>& items, const std::string& title = ""); //  меню передаются вектор пунктов меню и заголовок
 
 void SubMenuCategories(std::vector<Good>& Goods, std::vector<Good>& Cart); // главное меню/категория  категория товаров первый пункт меню
 

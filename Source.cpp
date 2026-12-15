@@ -158,23 +158,27 @@ void SubMenuCategories(std::vector<Good>& Goods, std::vector<Good>& Cart) {
     while (inSubMenu) {
         int choice = showMenu(subItems, "КАТАЛОГ ТОВАРОВ");
         std::system("cls");
+        std::string category;
+        switch (choice) {
 
-        if (choice == 0) {
+        case 0: {
             inSubMenu = false;
             continue;
         }
-
-        std::string category;
-        if (choice == 1) {
+        case 1: {
             category = "Летний";
+            break;
         }
-        else if (choice == 2) {
+        case 2:{
             category = "Зимний";
+            break;
         }
-        else if (choice == 3) {
+        case 3: {
             category = "Демисезонный";
+            break;
         }
 
+        }
         // запрашиваем пол и размеры, затем выводим товары
         std::string gender = askGender();
         std::vector<std::string> sizes = askSizes();
