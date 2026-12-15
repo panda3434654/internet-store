@@ -380,7 +380,7 @@ void userName(){
                 std::string pricesStr = line.substr(p2 + 1, p3 - p2 - 1);
                 std::string total = line.substr(p3 + 1);
 
-                std::cout << "\n Заказ номер" << orderCount << name << "\n";
+                std::cout << "\n Заказ номер " << orderCount <<" - "<< name << "\n";
 
                 // Разбираем товары и цены по разделителю ';'
                 size_t itemStart = 0;
