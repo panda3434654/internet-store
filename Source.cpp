@@ -210,8 +210,9 @@ void SubMenuCategories(std::vector<Good>& Goods, std::vector<Good>& Cart) {
 
             // уменьшаем количество на складе и добавляем в корзину
             int realIndex = filteredIndices[itemNum - 1];
-            Goods[realIndex].itemCount--;
+            int realItemCount = Goods[realIndex].itemCount--;
             Cart.push_back(Goods[realIndex]);
+            saveBasket();
 
             // вывод сообщения о добавлении
             std::cout << "\nТОВАР " << Goods[realIndex].itemName << " ДОБАВЛЕН В КОРЗИНУ!" << std::endl;
@@ -345,6 +346,24 @@ void saveBasket(const std::string& username, const std::vector<Good>& Cart)
 
     file.close();
 }
+void saveGoodsToFile(const std::vector<Good>& Goods, const std::string& filename) {
+    std::ofstream fout(filename);
+    if (!fout.is_open()) {
+        std::cerr << "Ошибка: не удалось открыть файл " << filename << " для записи" << std::endl;
+        return;
+    }
+
+    for (const auto& item : Goods) {
+        fout << item.itemName << "|"
+            << item.itemPrice << "|"
+            << item.itemPol << "|"
+            << item.itemSize << "|"
+            << item.itemCount << "|"
+            << item.itemCategory << "\n";
+    }
+
+    fout.close();
+}
 void userName(){
     std::string targetName;
     std::cout << "Введите имя пользователя для поиска: ";
@@ -450,6 +469,7 @@ int main() {
 
         switch (active) {
         case 0:
+            saveGoodsToFile(Goods, "Database/maindata.txt");
             run = false;
             std::cout << "Completed" << std::endl;
             break;
