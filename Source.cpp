@@ -212,7 +212,7 @@ void SubMenuCategories(std::vector<Good>& Goods, std::vector<Good>& Cart) {
             int realIndex = filteredIndices[itemNum - 1];
             int realItemCount = Goods[realIndex].itemCount--;
             Cart.push_back(Goods[realIndex]);
-            saveBasket();
+            
 
             // вывод сообщения о добавлении
             std::cout << "\nТОВАР " << Goods[realIndex].itemName << " ДОБАВЛЕН В КОРЗИНУ!" << std::endl;
